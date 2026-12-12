@@ -1,0 +1,1 @@
+{"properties":{"sentiment_score":{"maximum":1,"minimum":0,"type":"number"},"summary":{"maxLength":500,"minLength":10,"type":"string"},"tags":{"items":{"type":"string"},"maxItems":5,"type":"array"}},"required":["summary"],"type":"object"}
