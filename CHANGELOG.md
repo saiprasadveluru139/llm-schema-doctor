@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.0 — 2026-12-12
+
+Stability declaration — no behaviour change from 0.2.0. The stable 1.x
+surface, changed only in a major release, is: the three provider profiles
+(OpenAI strict, Anthropic, Gemini) and their rejected / silently-dropped
+keyword sets, the schema analyzer's finding shape (provider, severity,
+schema path, keyword) including recursive-definition detection, the
+portable-subset rewriter's rules (removed constraints preserved as
+description notes, required/additionalProperties completion, input never
+mutated), the Pydantic and Zod input helpers including the draft-07
+export normalization, the `check` command with its 0/1/2 exit codes and
+text/JSON report forms, and the Python library API. Development Status
+moves to Beta.
+
 ## 0.2.0 — 2026-12-12
 
 Pydantic and Zod input helpers — the two ways schemas are actually

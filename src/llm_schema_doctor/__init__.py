@@ -26,4 +26,4 @@ __all__ = [
     "rewrite_schema_to_portable_subset",
     "rewrite_zod_export_to_portable_subset",
 ]
-__version__ = "0.2.0"
+__version__ = "1.0.0"

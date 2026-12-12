@@ -119,6 +119,20 @@ for finding in report.findings:
 portable_schema = rewrite_schema_to_portable_subset(schema, ["openai", "anthropic", "gemini"])
 ```
 
+## Stability
+
+Version 1.0.0 is a stability declaration: no behaviour changed from
+0.2.0. The stable 1.x surface — changed only in a major release — is
+the three provider profiles (OpenAI strict, Anthropic, Gemini) and
+their rejected / silently-dropped keyword sets, the schema analyzer's
+finding shape (provider, severity, schema path, keyword) including
+recursive-definition detection, the portable-subset rewriter's rules
+(removed constraints preserved as description notes,
+required/additionalProperties completion, input never mutated), the
+Pydantic and Zod input helpers including the draft-07 export
+normalization, the `check` command with its 0/1/2 exit codes and
+text/JSON report forms, and the Python library API.
+
 ## Honest limits
 
 - Provider subsets change; the profiles in
