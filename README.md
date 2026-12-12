@@ -24,16 +24,19 @@ llm-schema-doctor check my_schema.json
 llm-schema-doctor check my_schema.json --providers openai,anthropic
 llm-schema-doctor check my_schema.json --format json
 llm-schema-doctor check my_schema.json --rewrite-output-file-path portable_schema.json
+llm-schema-doctor check --pydantic-model my_models:OrderSummary
+llm-schema-doctor check zod_export.json --zod-export
 ```
 
 Exit codes: `0` no portability problems, `1` problems found, `2` setup
 error (missing file, invalid JSON, unknown provider) — so the check drops
 straight into CI.
 
-Runnable demo:
+Runnable demos:
 
 ```bash
 python examples/demo_schema_check.py
+python examples/demo_model_inputs.py
 ```
 
 The bundled example schema (a summary with length bounds, a score with
@@ -74,6 +77,37 @@ Recursive definitions are reported by the analyzer but are **not**
 unrolled by the rewriter in this version — unrolling a recursive
 structure is a modelling decision, not a mechanical rewrite.
 
+## Pydantic and Zod inputs
+
+Most schemas are authored as Pydantic models or Zod schemas, not as
+hand-written JSON Schema files, so both are first-class inputs:
+
+- **Pydantic** — pass the model class itself. The tool reads it through
+  the model's own `model_json_schema()` method (Pydantic v2) or
+  `schema()` method (Pydantic v1); this package never imports Pydantic,
+  so either major version works:
+
+  ```python
+  from llm_schema_doctor import analyze_pydantic_model
+
+  report = analyze_pydantic_model(OrderSummary, ["openai", "anthropic", "gemini"])
+  ```
+
+  On the command line, name the model by import path (the module must be
+  importable — run from your project directory or set `PYTHONPATH`):
+
+  ```bash
+  llm-schema-doctor check --pydantic-model my_models:OrderSummary
+  ```
+
+- **Zod** — export the schema with your converter (`zod-to-json-schema`
+  for Zod v3, or Zod v4's built-in `z.toJSONSchema()`), then check the
+  export with `--zod-export`, or in Python with `analyze_zod_export`.
+  Converter exports use the older draft-07 spelling (`definitions` and
+  `#/definitions/...` references); the tool normalizes that spelling to
+  `$defs` before checking, so a recursive definition in a Zod export is
+  detected instead of silently missed.
+
 ## Python API
 
 ```python
@@ -91,9 +125,10 @@ portable_schema = rewrite_schema_to_portable_subset(schema, ["openai", "anthropi
   `src/llm_schema_doctor/provider_profiles.py` are the documented subsets
   as of December 2026 and are data, not code — corrections are welcome as
   pull requests with a link to the provider documentation.
-- This version checks JSON Schema documents directly. Export a Pydantic
-  model with `model_json_schema()` or a Zod schema with a JSON Schema
-  converter first, then check the result.
+- Pydantic models are read through the model's own schema methods and
+  Zod schemas through a converter's JSON Schema export; there is no
+  TypeScript runtime here, so a Zod schema itself (not its export)
+  cannot be read directly.
 - Detection is static: a clean report means no *known* portability
   problem, not a guarantee a provider will accept every schema.
 

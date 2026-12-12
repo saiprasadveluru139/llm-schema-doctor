@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.2.0 — 2026-12-12
+
+Pydantic and Zod input helpers — the two ways schemas are actually
+authored, instead of hand-written JSON Schema files.
+
+- Pydantic: `analyze_pydantic_model` / `rewrite_pydantic_model_to_portable_subset`
+  read a model class through its own `model_json_schema()` (Pydantic v2)
+  or `schema()` (Pydantic v1) method — the package never imports Pydantic,
+  so either major version works. `load_pydantic_model_class` resolves an
+  import path like `my_models:OrderSummary`, and the CLI gained
+  `check --pydantic-model my_models:OrderSummary` (the module must be
+  importable; import and attribute failures are setup errors, exit 2).
+- Zod: converter exports (zod-to-json-schema for Zod v3, Zod v4's
+  `z.toJSONSchema()`) use the draft-07 spelling — a top-level `$schema`
+  declaration and `definitions` with `#/definitions/...` references.
+  `extract_json_schema_from_zod_export` normalizes that spelling to
+  `$defs` / `#/$defs/...`, so recursive definitions in a Zod export are
+  detected instead of silently missed; `analyze_zod_export` /
+  `rewrite_zod_export_to_portable_subset` wrap it, and the CLI gained
+  `check --zod-export <file>`. The caller's export is never mutated.
+- Runnable demo (`examples/demo_model_inputs.py`) over a stand-in
+  Pydantic-style model and the bundled Zod export
+  (`examples/example_zod_export.json`): the model's bounds are flagged on
+  all three providers, and the Zod export's recursive definition is
+  flagged for Anthropic after normalization.
+- Tests: 29 total (12 before), including a test against the real
+  Pydantic package that runs when Pydantic is installed and skips
+  cleanly when it is not.
+
 ## 0.1.0 — 2026-12-12
 
 First release.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-schema-doctor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Cross-provider portability linter for structured-output JSON Schemas: shows which constraints OpenAI strict mode, Anthropic, and Gemini will reject, silently drop, or enforce, and rewrites a schema to the portable subset."
 readme = "README.md"
 requires-python = ">=3.11"
