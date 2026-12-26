@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Provider selection is now validated in the library API as well as the
+  CLI: an empty provider list, a repeated provider name, and provider
+  names passed as a single string are setup errors (`ValueError`, CLI
+  exit 2) instead of silently producing a clean-looking report that
+  checked nothing, or collapsing a mistyped duplicate (for example
+  `openai,openai` where `anthropic` was meant) so an intended provider
+  was never checked. Applies to both `analyze_schema` and
+  `rewrite_schema_to_portable_subset`.
+- README install section corrected: the package is published on PyPI,
+  so the stale "forthcoming / install from GitHub" note is removed.
+
 ## 1.0.0 — 2026-12-12
 
 Stability declaration — no behaviour change from 0.2.0. The stable 1.x

@@ -13,8 +13,7 @@ shared by the providers you target.
 ## Install
 
 ```bash
-pip install llm-schema-doctor   # forthcoming — until the first PyPI release lands, install from GitHub:
-pip install git+https://github.com/saiprasadveluru139/llm-schema-doctor
+pip install llm-schema-doctor
 ```
 
 ## Quickstart
@@ -29,8 +28,11 @@ llm-schema-doctor check zod_export.json --zod-export
 ```
 
 Exit codes: `0` no portability problems, `1` problems found, `2` setup
-error (missing file, invalid JSON, unknown provider) — so the check drops
-straight into CI.
+error (missing file, invalid JSON, unknown provider, or an empty or
+repeated provider selection) — so the check drops straight into CI.
+The library functions raise `ValueError` for the same setup errors: an
+empty or repeated provider selection never produces a clean-looking
+report for providers that were not actually checked.
 
 Runnable demos:
 

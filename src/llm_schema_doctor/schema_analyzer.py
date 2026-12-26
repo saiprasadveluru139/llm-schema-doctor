@@ -6,6 +6,7 @@ from llm_schema_doctor.provider_profiles import (
     SEVERITY_REJECTED,
     SEVERITY_SILENTLY_DROPPED,
     get_provider_profile,
+    validate_provider_names,
 )
 
 
@@ -170,6 +171,7 @@ def analyze_schema(schema, provider_names):
     """Return a SchemaAnalysisReport for the given provider names."""
     if not isinstance(schema, dict):
         raise ValueError("The schema must be a JSON object.")
+    provider_names = validate_provider_names(provider_names)
     findings_by_provider = {}
     for provider_name in provider_names:
         provider_profile = get_provider_profile(provider_name)

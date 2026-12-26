@@ -83,3 +83,34 @@ def test_unknown_provider_is_a_setup_error():
         assert "Unknown provider" in str(error)
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_empty_provider_selection_is_a_setup_error():
+    # An empty selection used to return a clean-looking report that had
+    # checked nothing at all.
+    try:
+        analyze_schema({"type": "string"}, [])
+    except ValueError as error:
+        assert "At least one provider" in str(error)
+    else:
+        raise AssertionError("expected ValueError")
+
+
+def test_repeated_provider_is_a_setup_error():
+    # A repeated name (e.g. "openai,openai" typed for "openai,anthropic")
+    # used to collapse silently, so the intended provider was never checked.
+    try:
+        analyze_schema({"type": "string"}, ["openai", "openai"])
+    except ValueError as error:
+        assert "openai" in str(error)
+    else:
+        raise AssertionError("expected ValueError")
+
+
+def test_provider_names_as_a_single_string_is_a_setup_error():
+    try:
+        analyze_schema({"type": "string"}, "openai")
+    except ValueError as error:
+        assert "list" in str(error)
+    else:
+        raise AssertionError("expected ValueError")

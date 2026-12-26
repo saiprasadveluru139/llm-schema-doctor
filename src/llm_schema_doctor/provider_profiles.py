@@ -98,3 +98,37 @@ def get_provider_profile(provider_name):
             f"Unknown provider {provider_name!r}; choose from "
             f"{', '.join(ALL_PROVIDER_NAMES)}"
         ) from None
+
+
+def validate_provider_names(provider_names):
+    """Return provider names as a list, rejecting unusable selections.
+
+    An empty selection would otherwise produce a clean-looking report
+    that checked nothing, and a repeated name (for example a mistyped
+    ``openai,openai`` where ``anthropic`` was meant) would silently
+    collapse into one entry, so a provider the caller intended to check
+    would never be checked at all. Both are setup errors.
+    """
+    if isinstance(provider_names, (str, bytes)):
+        raise ValueError(
+            "Provider names must be passed as a list of names, not a "
+            f"single string; pass [{provider_names!r}] instead."
+        )
+    validated_provider_names = list(provider_names)
+    if not validated_provider_names:
+        raise ValueError("At least one provider name is required.")
+    seen_provider_names = set()
+    duplicate_provider_names = []
+    for provider_name in validated_provider_names:
+        if (
+            provider_name in seen_provider_names
+            and provider_name not in duplicate_provider_names
+        ):
+            duplicate_provider_names.append(provider_name)
+        seen_provider_names.add(provider_name)
+    if duplicate_provider_names:
+        raise ValueError(
+            "Provider names must not be repeated; repeated: "
+            + ", ".join(sorted(duplicate_provider_names))
+        )
+    return validated_provider_names

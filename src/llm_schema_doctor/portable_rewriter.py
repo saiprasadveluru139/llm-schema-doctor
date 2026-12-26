@@ -11,7 +11,10 @@ analyzer reports them and the rewriter leaves them unchanged.
 
 import copy
 
-from llm_schema_doctor.provider_profiles import get_provider_profile
+from llm_schema_doctor.provider_profiles import (
+    get_provider_profile,
+    validate_provider_names,
+)
 
 
 def _combined_unsupported_keywords(provider_names):
@@ -82,6 +85,7 @@ def rewrite_schema_to_portable_subset(schema, provider_names):
     """Return a new schema dict portable across all named providers."""
     if not isinstance(schema, dict):
         raise ValueError("The schema must be a JSON object.")
+    provider_names = validate_provider_names(provider_names)
     (
         unsupported_keywords,
         require_all,

@@ -19,6 +19,17 @@ def test_rewrite_removes_bounds_and_preserves_them_in_description():
     assert schema["properties"]["summary"]["minLength"] == 10
 
 
+def test_rewrite_rejects_empty_and_repeated_provider_selections():
+    schema = {"type": "integer", "minimum": 1}
+    for provider_names in ([], ["gemini", "gemini"]):
+        try:
+            rewrite_schema_to_portable_subset(schema, provider_names)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expected ValueError for {provider_names}")
+
+
 def test_rewrite_for_gemini_only_still_removes_dropped_bounds():
     schema = {"type": "integer", "minimum": 1}
     portable = rewrite_schema_to_portable_subset(schema, ["gemini"])
